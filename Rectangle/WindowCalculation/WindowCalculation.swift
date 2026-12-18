@@ -130,6 +130,9 @@ struct WindowCalculationResult {
     let resultingAction: WindowAction
     let resultingSubAction: SubWindowAction?
     let resultingScreenFrame: CGRect?
+    /// Overrides the action's own gap edges, for a calculation whose shared
+    /// edges depend on where it placed the window, like `NextFreeGridCellCalculation`.
+    var gapSharedEdges: Edge?
 
     init(rect: CGRect,
          screen: NSScreen,
@@ -310,6 +313,7 @@ class WindowCalculationFactory {
     static let fourthVerticalSixthCalculation = VerticalSixthCalculation(ordinal: 3)
     static let fifthVerticalSixthCalculation = VerticalSixthCalculation(ordinal: 4)
     static let lastVerticalSixthCalculation = VerticalSixthCalculation(ordinal: 5)
+    static let nextFreeGridCellCalculation = NextFreeGridCellCalculation()
 
     static let calculationsByAction: [WindowAction: WindowCalculation] = [
      .leftHalf: leftHalfCalculation,
@@ -444,7 +448,8 @@ class WindowCalculationFactory {
      .displaySix: specificDisplayCalculation,
      .displaySeven: specificDisplayCalculation,
      .displayEight: specificDisplayCalculation,
-     .displayNine: specificDisplayCalculation
+     .displayNine: specificDisplayCalculation,
+     .nextFreeGridCell: nextFreeGridCellCalculation
         //     .restore: nil
     ]
 }

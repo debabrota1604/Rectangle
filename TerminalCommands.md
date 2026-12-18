@@ -44,6 +44,7 @@ The preferences window is purposefully slim, but there's a lot that can be modif
 - [Prevent a window that is quickly dragged above the menu bar from going into Mission Control](#prevent-a-window-that-is-quickly-dragged-above-the-menu-bar-from-going-into-mission-control)
 - [Change the behavior of double-click window title bar](#change-the-behavior-of-double-click-window-title-bar)
 - [Apply an action to every new window](#apply-an-action-to-every-new-window)
+- [Fill a grid with new windows](#fill-a-grid-with-new-windows)
 - [Change the order of displays to order by x coordinate](#change-the-order-of-displays-to-order-by-x-coordinate-for-next-and-prev-displays-commands)
 - [Keep window size when moving a maximized window to another display](#keep-window-size-when-moving-a-maximized-window-to-another-display)
 - [Repeat the last Rectangle action when moving to another display](#repeat-the-last-rectangle-action-when-moving-to-another-display)
@@ -711,6 +712,23 @@ Only ordinary windows of apps that have a Dock icon are affected; menu bar utili
 ```bash
 defaults delete com.knollsoft.Rectangle newWindowAction
 ```
+
+## Fill a grid with new windows
+
+The `next-free-grid-cell` action puts a window in the first empty cell of a grid on its display. Used as the new-window action, it fills the display as windows open; this is the same as enabling **Place new windows in the next free grid cell** in **Behavior** > **Grid Auto-Fill**:
+
+```bash
+defaults write com.knollsoft.Rectangle newWindowAction -string next-free-grid-cell
+```
+
+The grid is 4 columns by 2 rows unless changed. For six windows in 3 columns by 2 rows:
+
+```bash
+defaults write com.knollsoft.Rectangle autoFillGridColumns -int 3
+defaults write com.knollsoft.Rectangle autoFillGridRows -int 2
+```
+
+Each dimension can be 1 to 16; 8 columns by 1 row gives eight full-height columns. On a portrait display a grid with more columns than rows is turned on its side. The action can also be given a shortcut under the name `nextFreeGridCell`, or run as `rectangle://execute-action?name=next-free-grid-cell`.
 
 ## Change the order of displays to order by x coordinate for next and prev displays commands
 

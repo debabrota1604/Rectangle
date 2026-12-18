@@ -10,6 +10,8 @@ class Defaults {
     static let subsequentExecutionMode = SubsequentExecutionDefault()
     static let tileColumnsMaxWindows = PositiveIntDefault(key: "tileColumnsMaxWindows", defaultValue: 3)
     static let tileRowsMaxWindows = PositiveIntDefault(key: "tileRowsMaxWindows", defaultValue: 3)
+    static let autoFillGridColumns = PositiveIntDefault(key: "autoFillGridColumns", defaultValue: 4)
+    static let autoFillGridRows = PositiveIntDefault(key: "autoFillGridRows", defaultValue: 2)
     static let selectedCycleSizes = CycleSizesDefault()
     static let cycleSizesIsChanged = BoolDefault(key: "cycleSizesIsChanged")
     static let cornerCycleExpansionAxis = IntEnumDefault<CornerCycleExpansionMode>(key: "cornerCycleExpansionAxis", defaultValue: .horizontal)
@@ -148,6 +150,8 @@ class Defaults {
         subsequentExecutionMode,
         tileColumnsMaxWindows,
         tileRowsMaxWindows,
+        autoFillGridColumns,
+        autoFillGridRows,
         selectedCycleSizes,
         cycleSizesIsChanged,
         cornerCycleExpansionAxis,
