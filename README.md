@@ -61,7 +61,19 @@ The Todo window is excluded using the same rules as Rectangle's other multi-wind
 
 In **Behavior** > **Grid Auto-Fill**, enable **Place new windows in the next free grid cell** and choose the grid with **Columns** and **Rows**. The default of 4 columns by 2 rows fits eight windows; 3 by 2 fits six. Each window an app opens then goes into the first empty cell of the grid on its display, counting cells row by row from the top left. When every cell is taken, a new window shares the cell holding the fewest windows. A portrait display turns a wide grid on its side, so 4 by 2 becomes 2 columns by 4 rows.
 
-A window counts as filling a cell when its centre is in the cell and it is no more than twice the cell's size, so a maximized or half-screen window in the background does not block the grid. Closing a window frees its cell for the next one. Windows already open are not rearranged; assign a shortcut to **Move window to next free cell** in the same section to move them one at a time. This uses the same mechanism as the [`newWindowAction` preference](TerminalCommands.md#apply-an-action-to-every-new-window) and replaces any other action set there.
+A window counts as filling a cell when its centre is in the cell and its area is no more than twice the cell's, so a maximized or half-screen window in the background does not block the grid. Closing a window frees its cell for the next one. Windows already open are not rearranged; assign a shortcut to **Move window to next free cell** in the same section to move them one at a time. This uses the same mechanism as the [`newWindowAction` preference](TerminalCommands.md#apply-an-action-to-every-new-window) and replaces any other action set there.
+
+#### How a cell is chosen
+
+The geometry is in `GridAutoFill.swift`, the window list and reservations in `NextFreeGridCellCalculation.swift`.
+
+1. The grid covers the target display's usable area, so the Dock, menu bar and any Stage Manager or Todo space Rectangle reserves are left out. The display is the one Rectangle would use for any other action on that window. Columns and rows are each limited to 1–16; a grid with more columns than rows is transposed on a portrait display. Cell edges are floored, so neighbouring cells meet without overlapping.
+2. Candidates to occupy a cell are the on-screen windows of the current Spaces (one window server query, no Accessibility calls) at the normal window level, visible (alpha above 0), at least 40 × 40, excluding Rectangle's own windows and the window being placed. Minimized and hidden windows and windows on other Spaces do not count; ignored apps' windows do.
+3. A candidate counts in the cell containing its centre if its area is at most twice a cell's. A centre on a shared edge belongs to one cell only (the one to its right or below).
+4. The first cell, row by row from the top left, with the lowest count is chosen.
+5. The chosen cell stays reserved for that window for 1.5 seconds, and the reservation replaces the window's listed position. This keeps windows that open together from picking the same cell while they are still moving.
+
+With a window gap set, edges between cells get half a gap on each side and edges at the display boundary a full gap.
 
 ### Cycle stacked windows
 
