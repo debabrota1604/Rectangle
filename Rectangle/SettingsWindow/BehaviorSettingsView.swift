@@ -165,6 +165,40 @@ struct BehaviorSettingsView: View {
                 }
             }
 
+            // MARK: - Grid Auto-Fill
+            Section {
+                CustomDisclosureGroup {
+                    VStack(alignment: .leading, spacing: 12) {
+                        Divider()
+                        VStack(alignment: .leading, spacing: 4) {
+                            Toggle("Place new windows in the next free grid cell", isOn: $viewModel.gridAutoFillNewWindows)
+                            Text("Each window an app opens fills the first empty cell on its display. When every cell is taken, windows share the least used cell. Replaces any other new-window action.")
+                                .font(.caption)
+                                .foregroundColor(.secondary)
+                        }
+                        Stepper(value: $viewModel.gridAutoFillColumns, in: 1...GridAutoFill.maximumDimension) {
+                            Text("Columns: \(viewModel.gridAutoFillColumns)")
+                        }
+                        Stepper(value: $viewModel.gridAutoFillRows, in: 1...GridAutoFill.maximumDimension) {
+                            Text("Rows: \(viewModel.gridAutoFillRows)")
+                        }
+                        Text("4 columns by 2 rows fits eight windows; 3 by 2 fits six. A portrait display turns the grid on its side.")
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+                        Divider()
+                        HStack {
+                            Text("Move window to next free cell")
+                            Spacer()
+                            windowActionShortcutView(.nextFreeGridCell)
+                        }
+                    }
+                    .padding(.top, 4)
+                    .padding(.leading, 12)
+                } label: {
+                    Label("Grid Auto-Fill", systemImage: "square.grid.3x2")
+                }
+            }
+
             // MARK: - Stacked Windows
             Section {
                 CustomDisclosureGroup {

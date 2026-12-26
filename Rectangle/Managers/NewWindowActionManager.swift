@@ -61,6 +61,7 @@ final class NewWindowActionManager {
     private var handledWindowIds = HandledWindowIds()
     private var workspaceObservers = [NSObjectProtocol]()
     private var configObserver: NSObjectProtocol?
+    private var actionChangedObserver: NSObjectProtocol?
 
     init(
         ownPid: pid_t = ProcessInfo.processInfo.processIdentifier,
@@ -108,12 +109,18 @@ final class NewWindowActionManager {
         configObserver = notificationCenter.addObserver(forName: .configImported, object: nil, queue: .main) { [weak self] _ in
             self?.reloadFromDefaults()
         }
+        actionChangedObserver = notificationCenter.addObserver(forName: .newWindowActionChanged, object: nil, queue: .main) { [weak self] _ in
+            self?.reloadFromDefaults()
+        }
     }
 
     deinit {
         stop()
         if let configObserver {
             notificationCenter.removeObserver(configObserver)
+        }
+        if let actionChangedObserver {
+            notificationCenter.removeObserver(actionChangedObserver)
         }
     }
 

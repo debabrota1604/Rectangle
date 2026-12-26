@@ -2,6 +2,8 @@
 
 # Rectangle
 
+> **关于此分支：** 这是 [rxhanson/Rectangle](https://github.com/rxhanson/Rectangle) 的个人分支，只增加了一个功能：**网格自动填充**（Grid Auto-Fill），新窗口会自动放入所在显示器网格中的下一个空单元格。官方 dmg 和 `brew install --cask rectangle` 安装的是上游版本，不含此功能。从源代码构建的步骤和此功能的说明见[英文 README](README.md)。以下内容为上游的简体中文 README。
+
 Rectangle 是一款基于 Spectacle 的 macOS 窗口管理应用。
 
 <img width="612" height="810" alt="Rectangle 的设置窗口（键盘快捷键）" src="https://github.com/user-attachments/assets/7db283bc-febb-4b83-87ca-20b9139352d4" />

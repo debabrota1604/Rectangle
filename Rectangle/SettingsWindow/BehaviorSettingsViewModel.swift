@@ -85,6 +85,28 @@ final class BehaviorSettingsViewModel {
         }
     }
     
+    // MARK: - Grid Auto-Fill
+    /// The `newWindowAction` value that fills the grid; the URL-scheme name of `.nextFreeGridCell`.
+    static let gridAutoFillNewWindowAction = NewWindowActionPolicy.urlName(WindowAction.nextFreeGridCell.name)
+
+    var gridAutoFillNewWindows: Bool {
+        didSet {
+            guard gridAutoFillNewWindows != oldValue else { return }
+            if gridAutoFillNewWindows {
+                Defaults.newWindowAction.value = Self.gridAutoFillNewWindowAction
+            } else if NewWindowActionPolicy.action(named: Defaults.newWindowAction.value) == .nextFreeGridCell {
+                Defaults.newWindowAction.value = nil
+            }
+            Notification.Name.newWindowActionChanged.post()
+        }
+    }
+    var gridAutoFillColumns: Int {
+        didSet { Defaults.autoFillGridColumns.value = gridAutoFillColumns }
+    }
+    var gridAutoFillRows: Int {
+        didSet { Defaults.autoFillGridRows.value = gridAutoFillRows }
+    }
+
     var showMinimumWindowSizeWarning: Bool {
         didSet {
             Defaults.showMinimumWindowSizeWarning.enabled = showMinimumWindowSizeWarning
@@ -226,6 +248,9 @@ final class BehaviorSettingsViewModel {
         self.selectedHSplitPreset = CycleSize.matching(percentValue: hRatio)
         self.selectedVSplitPreset = CycleSize.matching(percentValue: vRatio)
         self.showMinimumWindowSizeWarning = Defaults.showMinimumWindowSizeWarning.userEnabled
+        self.gridAutoFillNewWindows = NewWindowActionPolicy.action(named: Defaults.newWindowAction.value) == .nextFreeGridCell
+        self.gridAutoFillColumns = Defaults.autoFillGridColumns.value
+        self.gridAutoFillRows = Defaults.autoFillGridRows.value
         
         setupObservers()
     }
@@ -289,6 +314,9 @@ final class BehaviorSettingsViewModel {
         self.selectedHSplitPreset = CycleSize.matching(percentValue: hRatio)
         self.selectedVSplitPreset = CycleSize.matching(percentValue: vRatio)
         self.showMinimumWindowSizeWarning = Defaults.showMinimumWindowSizeWarning.userEnabled
+        self.gridAutoFillNewWindows = NewWindowActionPolicy.action(named: Defaults.newWindowAction.value) == .nextFreeGridCell
+        self.gridAutoFillColumns = Defaults.autoFillGridColumns.value
+        self.gridAutoFillRows = Defaults.autoFillGridRows.value
     }
     
     // MARK: - Cycle Sizes Binding Helper

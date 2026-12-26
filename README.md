@@ -2,6 +2,25 @@
 
 English | [简体中文](README.zh-Hans.md)
 
+> **About this fork.** This is a personal fork of [rxhanson/Rectangle](https://github.com/rxhanson/Rectangle). It adds one feature, **grid auto-fill**: each new window goes into the next free cell of a grid on its display (4 columns by 2 rows by default, up to 16 by 16). Turn it on in Settings > **Behavior** > **Grid Auto-Fill**. See [Fill a grid with new windows](#fill-a-grid-with-new-windows) and the [Terminal command](TerminalCommands.md#fill-a-grid-with-new-windows). Everything below this note is upstream's README, plus the sections that describe the feature.
+>
+> The dmg, the Releases page and `brew install --cask rectangle` in [Installation](#installation) install upstream's Rectangle, which does not have grid auto-fill. To get it, build this fork from source on macOS 14 or later with Xcode installed:
+>
+> ```bash
+> git clone https://github.com/debabrota1604/Rectangle.git
+> cd Rectangle
+> xcodebuild -project Rectangle.xcodeproj -scheme Rectangle -configuration Release \
+>   -derivedDataPath build CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= build
+> ```
+>
+> The `CODE_SIGN_*` and `DEVELOPMENT_TEAM` overrides sign the app ad hoc, since the project is set up for upstream's Apple developer team. Then:
+>
+> 1. Quit Rectangle if it is running, and copy `build/Build/Products/Release/Rectangle.app` to `/Applications`, replacing any installed copy.
+> 2. Open it and grant Accessibility permission when asked. The Release build uses upstream's bundle identifier `com.knollsoft.Rectangle`, so it keeps your existing settings. If it was already in the Accessibility list, the old entry no longer matches: run `tccutil reset Accessibility com.knollsoft.Rectangle` and grant it again. Do the same after each rebuild.
+> 3. In Settings > **App Settings**, turn off **Check for updates automatically**. Updates come from upstream's feed, and installing one replaces this build with upstream's, without grid auto-fill.
+>
+> On macOS versions before 26 the build fails on the Liquid Glass icon; see [Running the app in Xcode](#running-the-app-in-xcode-for-developers) for the workaround.
+
 Rectangle is a window management app for macOS based on Spectacle.
 
 <img width="612" height="810" alt="image" src="https://github.com/user-attachments/assets/c088d1e2-3661-4041-ac30-95da89ac4a41" />
@@ -57,6 +76,24 @@ Moving or resizing a window, opening or closing one, or changing screen-edge gap
 
 The Todo window is excluded using the same rules as Rectangle's other multi-window actions. The bands respect the existing Todo sidebar reservation. For example, with 1000 pixels available and a 200-pixel sidebar reservation, the other windows tile within the remaining 800 pixels while Todo stays in place.
 
+### Fill a grid with new windows
+
+In **Behavior** > **Grid Auto-Fill**, enable **Place new windows in the next free grid cell** and choose the grid with **Columns** and **Rows**. The default of 4 columns by 2 rows fits eight windows; 3 by 2 fits six. Each window an app opens then goes into the first empty cell of the grid on its display, counting cells row by row from the top left. When every cell is taken, a new window shares the cell holding the fewest windows. A portrait display turns a wide grid on its side, so 4 by 2 becomes 2 columns by 4 rows.
+
+A window counts as filling a cell when its centre is in the cell and its area is no more than twice the cell's, so a maximized or half-screen window in the background does not block the grid. Closing a window frees its cell for the next one. Windows already open are not rearranged; assign a shortcut to **Move window to next free cell** in the same section to move them one at a time. This uses the same mechanism as the [`newWindowAction` preference](TerminalCommands.md#apply-an-action-to-every-new-window) and replaces any other action set there.
+
+#### How a cell is chosen
+
+The geometry is in `GridAutoFill.swift`, the window list and reservations in `NextFreeGridCellCalculation.swift`.
+
+1. The grid covers the target display's usable area, so the Dock, menu bar and any Stage Manager or Todo space Rectangle reserves are left out. The display is the one Rectangle would use for any other action on that window. Columns and rows are each limited to 1–16; a grid with more columns than rows is transposed on a portrait display. Cell edges are floored, so neighbouring cells meet without overlapping.
+2. Candidates to occupy a cell are the on-screen windows of the current Spaces (one window server query, no Accessibility calls) at the normal window level, visible (alpha above 0), at least 40 × 40, excluding Rectangle's own windows and the window being placed. Minimized and hidden windows and windows on other Spaces do not count; ignored apps' windows do.
+3. A candidate counts in the cell containing its centre if its area is at most twice a cell's. A centre on a shared edge belongs to one cell only (the one to its right or below).
+4. The first cell, row by row from the top left, with the lowest count is chosen.
+5. The chosen cell stays reserved for that window for 1.5 seconds, and the reservation replaces the window's listed position. This keeps windows that open together from picking the same cell while they are still moving.
+
+With a window gap set, edges between cells get half a gap on each side and edges at the display boundary a full gap.
+
 ### Cycle stacked windows
 
 When several windows are snapped to the same area, such as three windows on the left half, only the front one is visible. In Settings > **Behavior** > **Stacked Windows**, assign keys to **Cycle stacked windows** and **Cycle stacked windows backward**. Each press brings forward one window from the stack that the focused window belongs to.
@@ -86,7 +123,7 @@ To un-ignore an app that you have selected to ignore, simply bring that app fron
 
 Open the URL `rectangle://execute-action?name=[name]`. Do not activate Rectangle if possible.
 
-Available values for `[name]`: `left-half`, `right-half`, `center-half`, `top-half`, `bottom-half`, `top-left`, `top-right`, `bottom-left`, `bottom-right`, `first-third`, `center-third`, `last-third`, `first-two-thirds`, `last-two-thirds`, `maximize`, `almost-maximize`, `maximize-height`, `smaller`, `larger`, `center`, `center-prominently`, `restore`, `next-display`, `previous-display`, `move-left`, `move-right`, `move-up`, `move-down`, `first-fourth`, `second-fourth`, `third-fourth`, `last-fourth`, `first-three-fourths`, `last-three-fourths`, `top-left-sixth`, `top-center-sixth`, `top-right-sixth`, `bottom-left-sixth`, `bottom-center-sixth`, `bottom-right-sixth`, `specified`, `reverse-all`, `top-left-ninth`, `top-center-ninth`, `top-right-ninth`, `middle-left-ninth`, `middle-center-ninth`, `middle-right-ninth`, `bottom-left-ninth`, `bottom-center-ninth`, `bottom-right-ninth`, `top-left-third`, `top-right-third`, `bottom-left-third`, `bottom-right-third`, `top-left-eighth`, `top-center-left-eighth`, `top-center-right-eighth`, `top-right-eighth`, `bottom-left-eighth`, `bottom-center-left-eighth`, `bottom-center-right-eighth`, `bottom-right-eighth`, `tile-all`, `tile-rows`, `tile-columns`, `cascade-all`, `cascade-active-app`, `cycle-stacked-windows`, `cycle-stacked-windows-backward`
+Available values for `[name]`: `left-half`, `right-half`, `center-half`, `top-half`, `bottom-half`, `top-left`, `top-right`, `bottom-left`, `bottom-right`, `first-third`, `center-third`, `last-third`, `first-two-thirds`, `last-two-thirds`, `maximize`, `almost-maximize`, `maximize-height`, `smaller`, `larger`, `center`, `center-prominently`, `restore`, `next-display`, `previous-display`, `move-left`, `move-right`, `move-up`, `move-down`, `first-fourth`, `second-fourth`, `third-fourth`, `last-fourth`, `first-three-fourths`, `last-three-fourths`, `top-left-sixth`, `top-center-sixth`, `top-right-sixth`, `bottom-left-sixth`, `bottom-center-sixth`, `bottom-right-sixth`, `specified`, `reverse-all`, `top-left-ninth`, `top-center-ninth`, `top-right-ninth`, `middle-left-ninth`, `middle-center-ninth`, `middle-right-ninth`, `bottom-left-ninth`, `bottom-center-ninth`, `bottom-right-ninth`, `top-left-third`, `top-right-third`, `bottom-left-third`, `bottom-right-third`, `top-left-eighth`, `top-center-left-eighth`, `top-center-right-eighth`, `top-right-eighth`, `bottom-left-eighth`, `bottom-center-left-eighth`, `bottom-center-right-eighth`, `bottom-right-eighth`, `tile-all`, `tile-rows`, `tile-columns`, `cascade-all`, `cascade-active-app`, `cycle-stacked-windows`, `cycle-stacked-windows-backward`, `next-free-grid-cell`
 
 Example, from a shell: `open -g "rectangle://execute-action?name=left-half"`
 
