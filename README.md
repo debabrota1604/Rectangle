@@ -2,6 +2,25 @@
 
 English | [简体中文](README.zh-Hans.md)
 
+> **About this fork.** This is a personal fork of [rxhanson/Rectangle](https://github.com/rxhanson/Rectangle). It adds one feature, **grid auto-fill**: each new window goes into the next free cell of a grid on its display (4 columns by 2 rows by default, up to 16 by 16). Turn it on in Settings > **Behavior** > **Grid Auto-Fill**. See [Fill a grid with new windows](#fill-a-grid-with-new-windows) and the [Terminal command](TerminalCommands.md#fill-a-grid-with-new-windows). Everything below this note is upstream's README, plus the sections that describe the feature.
+>
+> The dmg, the Releases page and `brew install --cask rectangle` in [Installation](#installation) install upstream's Rectangle, which does not have grid auto-fill. To get it, build this fork from source on macOS 14 or later with Xcode installed:
+>
+> ```bash
+> git clone https://github.com/debabrota1604/Rectangle.git
+> cd Rectangle
+> xcodebuild -project Rectangle.xcodeproj -scheme Rectangle -configuration Release \
+>   -derivedDataPath build CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= build
+> ```
+>
+> The `CODE_SIGN_*` and `DEVELOPMENT_TEAM` overrides sign the app ad hoc, since the project is set up for upstream's Apple developer team. Then:
+>
+> 1. Quit Rectangle if it is running, and copy `build/Build/Products/Release/Rectangle.app` to `/Applications`, replacing any installed copy.
+> 2. Open it and grant Accessibility permission when asked. The Release build uses upstream's bundle identifier `com.knollsoft.Rectangle`, so it keeps your existing settings. If it was already in the Accessibility list, the old entry no longer matches: run `tccutil reset Accessibility com.knollsoft.Rectangle` and grant it again. Do the same after each rebuild.
+> 3. In Settings > **App Settings**, turn off **Check for updates automatically**. Updates come from upstream's feed, and installing one replaces this build with upstream's, without grid auto-fill.
+>
+> On macOS versions before 26 the build fails on the Liquid Glass icon; see [Running the app in Xcode](#running-the-app-in-xcode-for-developers) for the workaround.
+
 Rectangle is a window management app for macOS based on Spectacle.
 
 <img width="612" height="810" alt="image" src="https://github.com/user-attachments/assets/c088d1e2-3661-4041-ac30-95da89ac4a41" />
